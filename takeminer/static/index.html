@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TakeMiner 废片回收 · 拼镜工作台</title>
+<link rel="icon" href="/static/mark.svg">
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><img src="/static/mark.svg" alt="" width="34" height="34"><b>TakeMiner</b><span>废片回收</span></div>
+  <div class="local"><i></i>本地运行</div>
+  <button id="demo" data-icon="film">载入演示</button>
+  <button id="import" class="primary" data-icon="plus">导入视频</button>
+</div></header>
+<main class="wrap" id="workspace">
+  <div class="intro"><strong id="project">拼镜工作台</strong><span>整条没拍好？把值得留下的几秒接起来。</span>
+    <small data-icon="shield">素材保存在本机，不上传云端</small>
+    <button id="boardImport" data-icon="film" disabled>导入分镜表</button>
+    <input type="file" id="boardFile" accept=".csv,.json" hidden>
+  </div>
+  <section class="panel board" id="board" hidden>
+    <div class="heading"><h2 data-icon="film">分镜表</h2><div id="shotList"></div></div>
+    <div id="shotInfo"></div>
+    <details><summary>手动归组</summary><form id="assignment"></form></details>
+  </section>
+  <div id="error" role="alert" hidden></div>
+  <div class="top">
+    <section class="panel monitor">
+      <div class="heading"><h2 data-icon="monitor">拼镜预览</h2><span id="current"></span>
+        <span class="push mono" id="format"></span></div>
+      <div id="player">
+        <div class="picture">
+          <video id="video" muted playsinline preload="auto" aria-label="拼镜视频预览"></video>
+          <div class="placeholder" id="placeholder">准备本地工作台…</div>
+          <button id="centerPlay" aria-label="播放预览" data-icon="play" hidden></button>
+        </div>
+        <div class="controls">
+          <button id="play" class="bare" aria-label="播放" data-icon="play" disabled></button>
+          <span class="time mono"><b id="elapsed">00:00.0</b> / <span id="duration">00:00.0</span></span>
+          <input type="range" min="0" max="1" value="0" step="0.001" id="seek" aria-label="播放进度" disabled>
+          <button id="sound" class="bare" aria-label="取消静音" data-icon="mute" disabled></button>
+          <button id="full" class="bare" aria-label="全屏" data-icon="expand" disabled></button>
+        </div>
+      </div>
+    </section>
+    <section class="panel options">
+      <div class="heading">
+        <h2 data-icon="layers">拼镜方案</h2>
+        <form id="planForm">
+          <label>目标时长 <span class="unit"><input id="target" type="number" min=".1" max="180" step="any" value="6" required>秒</span></label>
+          <button id="generate" class="primary" data-icon="shuffle" disabled>生成方案</button>
+        </form>
+      </div>
+      <div id="plans"><div class="empty">正在读取本地素材…</div></div>
+      <div id="planWarnings" hidden></div>
+    </section>
+  </div>
+  <section class="panel timeline">
+    <div class="heading">
+      <h2 data-icon="timeline">素材时间轴</h2><span class="count" id="count">0</span>
+      <div class="legend"><span>可用</span><span>勉强</span><span>崩坏</span></div>
+      <button id="refImport" class="push" title="PNG、JPEG 或 WebP，最大 8 MiB，仅在本机匹配" disabled>导入参考图</button>
+      <input id="refFile" type="file" accept=".jpg,.jpeg,.png,.webp" hidden>
+      <button id="srtImport" disabled>导入 SRT</button>
+      <input id="srtFile" type="file" accept=".srt" hidden>
+      <button id="settings" data-icon="sliders" disabled>分析设置</button>
+    </div>
+    <div id="refPanel" hidden>
+      <div class="refHead">
+        <img id="refThumb" width="96" height="54" alt="匹配用缩略图">
+        <div><strong id="refName"></strong><br><span id="refMethod"></span></div>
+        <label><input id="refWeight" type="checkbox">拼镜时参考匹配占 35%</label>
+        <button id="refClear">移除参考图</button>
+      </div>
+      <div id="refMatches"></div>
+    </div>
+    <details id="subtitlePanel" hidden>
+      <summary id="subtitleTitle"></summary>
+      <div id="cueList"></div>
+      <button id="clearSrt">移除当前字幕</button>
+    </details>
+    <div id="tracks"></div>
+    <div id="inspector" hidden>
+      <div id="selection"></div>
+      <div class="actions">
+        <button id="lock" data-icon="lock">锁定</button>
+        <button id="exclude" data-icon="ban">排除</button>
+        <button id="clear" data-icon="undo">清除标记</button>
+      </div>
+    </div>
+    <div id="marks" hidden></div>
+  </section>
+  <section class="panel delivery" id="delivery" hidden>
+    <details id="reshoots" open>
+      <summary id="reshootTitle"></summary>
+      <div id="reshootList"></div>
+    </details>
+    <div class="budget">
+      <h2 data-icon="layers">成本节省 · 估算</h2>
+      <form id="pricing">
+        <label>单次成本（积分）<input id="price" type="number" min="0" max="1000000000000" step="any" value="12" required></label>
+        <label>单次生成（秒）<input id="seconds" type="number" min=".001" max="86400" step="any" value="5" required></label>
+      </form>
+      <div id="savings" aria-live="polite"></div>
+      <small id="formula"></small>
+    </div>
+    <div class="downloads">
+      <h2 data-icon="download">导出<span id="exportLabel"></span></h2>
+      <label>帧率 <input id="fps" type="number" min="1" max="60" step="1" value="25" required> fps</label>
+      <div id="formats">
+        <button class="primary" data-format="mp4">MP4</button>
+        <button data-format="edl">EDL</button>
+        <button data-format="fcpxml">FCPXML</button>
+        <button data-format="json">JSON</button>
+        <button data-format="csv">CSV</button>
+      </div>
+      <small>视频统一为 1280 × 720，保留首轨，无声段补静音。FCPXML 引用本机源文件。</small>
+    </div>
+  </section>
+  <footer><span id="notes"></span><span id="params"></span></footer>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<div id="busy" role="status" hidden><span class="spinner"></span><span id="stage"></span></div>
+<dialog id="importDialog">
+  <form method="dialog"><h2 data-icon="film">导入视频</h2><button class="bare" data-icon="close" aria-label="关闭"></button></form>
+  <p>选择多个 take。多镜头素材请在导入后载入 CSV 或 JSON 分镜表。新素材会在工作台中替换当前组，原文件保留在本机。</p>
+  <button id="drop"><span data-icon="upload"></span><strong>选择视频或拖入此处</strong><span>MP4 · MOV · WebM</span></button>
+  <input id="files" type="file" accept=".mp4,.mov,.webm" multiple hidden>
+  <p>最多 12 条，每条不超过 256 MiB 和 10 分钟，合计不超过 1 GiB。</p>
+  <div class="privacy" data-icon="shield">仅保存到本机 .takeminer/ 目录，不上传云端。</div>
+</dialog>
+<dialog id="settingsDialog">
+  <form method="dialog"><h2 data-icon="sliders">分析设置</h2><button class="bare" data-icon="close" aria-label="关闭"></button></form>
+  <form id="settingsForm">
+    <label>时间片长度（秒）<input id="step" required type="number" min="0.1" max="5" step="0.1"></label>
+    <label>可用分数下限<input id="threshold" required type="number" min="46" max="100" step="1"></label>
+    <p>低于 45 分为崩坏，其余低于可用线的片段为勉强。改变时间片长度会重置区间标记。</p>
+    <button class="primary" data-icon="refresh">重新分析</button>
+  </form>
+</dialog>
+</body></html>

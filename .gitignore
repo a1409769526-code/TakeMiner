@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.takeminer/
+.takeminer-cache/
+demo/
+*.egg-info/

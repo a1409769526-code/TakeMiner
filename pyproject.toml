@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "takeminer"
+version = "0.1.0"
+description = "废片回收 · 在本地找出多个 take 中值得保留的几秒"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24", "opencv-python-headless>=4.8", "fastapi>=0.110", "uvicorn>=0.27"]
+
+[project.scripts]
+takeminer = "takeminer.cli:main"
+
+[tool.setuptools]
+packages = ["takeminer"]
+
+[tool.setuptools.package-data]
+takeminer = ["static/*"]

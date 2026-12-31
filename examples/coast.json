@@ -1,0 +1,4 @@
+[
+  {"shot_id":"S01","target_duration":4,"dialogue":"到站了吗？","characters":"乘客","notes":"缆车驶入画面","takes":["01_coast.mp4","02_coast.mov"]},
+  {"shot_id":"S02","target_duration":2,"dialogue":"","characters":"乘客","notes":"远景收尾","takes":["03_coast.webm"]}
+]
